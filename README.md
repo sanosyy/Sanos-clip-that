@@ -1,6 +1,6 @@
 # Sanos, clip that.
 
-Screen recording and instant clips for Linux on Wayland, built on `gpu-screen-recorder`.
+Screen recording and instant clips for Linux on Wayland, built on `gpu-screen-recorder`. I used to use an outdated UI for `gpu-screen-recorder` until it fully stopped working after i swapped to Wayland. So i decided to make this app written in rust that also uses `gpu-screen-recorder` but in a way that you can use it with and without an UI, allowing the app to use as little as 2.5MB of ram WHILE on replay buffer.
 
 ## Install
 
