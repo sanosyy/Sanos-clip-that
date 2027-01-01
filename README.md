@@ -5,7 +5,7 @@ Screen recording and instant clips for Linux on Wayland, built on `gpu-screen-re
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOURNAME/sanos-clip-that/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sanosyy/Sanos-clip-that/main/install.sh | bash
 ```
 
 Arch-based distros get dependencies installed automatically. Elsewhere, install
@@ -14,7 +14,7 @@ Arch-based distros get dependencies installed automatically. Elsewhere, install
 ## Uninstall
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOURNAME/sanos-clip-that/main/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/sanosyy/Sanos-clip-that/main/install.sh | bash -s -- --uninstall
 ```
 
 ## Keybindings

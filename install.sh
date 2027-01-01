@@ -3,7 +3,7 @@
 set -euo pipefail
 
 main() {
-    local repo="${SANOS_REPO:-YOURNAME/sanos-clip-that}"
+    local repo="${SANOS_REPO:-sanosyy/Sanos-clip-that}"
     local raw="https://raw.githubusercontent.com/$repo/main"
     local id="io.github.sanos.ClipThat"
     local data="${XDG_DATA_HOME:-$HOME/.local/share}"
