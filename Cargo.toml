@@ -1,0 +1,16 @@
+[package]
+name = "sanos-clip"
+version = "0.2.0"
+edition = "2021"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.9" }
+libc = "0.2"
+serde_json = "1"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "abort"
+opt-level = "s"

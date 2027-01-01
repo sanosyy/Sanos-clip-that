@@ -8,8 +8,11 @@ Screen recording and instant clips for Linux on Wayland, built on `gpu-screen-re
 curl -fsSL https://raw.githubusercontent.com/sanosyy/Sanos-clip-that/main/install.sh | bash
 ```
 
-Arch-based distros get dependencies installed automatically. Elsewhere, install
-`gpu-screen-recorder`, PyGObject and GTK4 first.
+The installer lists any missing dependencies and asks before installing them.
+On non-Arch distros you may need to install `gpu-screen-recorder` yourself.
+
+Closing the window keeps recording and replay running in a small background
+process. Stop them with the hotkeys, the window, or `sanos-clip stop`.
 
 ## Uninstall
 
@@ -20,4 +23,4 @@ curl -fsSL https://raw.githubusercontent.com/sanosyy/Sanos-clip-that/main/instal
 ## Keybindings
 
 The installer adds shortcuts for KDE Plasma, Cinnamon and GNOME, editable in the
-system keyboard settings. Elsewhere, bind `sanos-clip record | pause | replay | save | show`.
+system keyboard settings. Elsewhere, bind `sanos-clip record | pause | replay | save | show | stop`.
