@@ -19,6 +19,5 @@ curl -fsSL https://raw.githubusercontent.com/sanosyy/Sanos-clip-that/main/instal
 
 ## Keybindings
 
-Open **Keybindings** in the app. Global keys use the desktop's shortcut portal, and the
-app must be running. Without portal support, bind these commands yourself:
-`sanos-clip record | pause | replay | save | show`.
+The installer adds shortcuts for KDE Plasma, Cinnamon and GNOME, editable in the
+system keyboard settings. Elsewhere, bind `sanos-clip record | pause | replay | save | show`.

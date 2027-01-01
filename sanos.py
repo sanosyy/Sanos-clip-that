@@ -7,7 +7,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib, Gtk
 
-from shortcuts import ACTIONS, Shortcuts
+import keys
 
 APP_ID = "io.github.sanos.ClipThat"
 NAME = "Sanos, clip that."
@@ -31,7 +31,7 @@ class App(Gtk.Application):
         super().__init__(application_id=APP_ID,
                          flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.procs = {}   # "record" / "replay" -> Popen
-        self.win = self.keys_win = self.shortcuts = None
+        self.win = self.keys_win = None
         try:
             self.cfg = json.loads((CONF / "config.json").read_text())
         except (OSError, ValueError):
@@ -119,7 +119,6 @@ class App(Gtk.Application):
         box.append(self.status)
         self.win.connect("close-request", self.on_close)
         self.refresh()
-        self.shortcuts = Shortcuts(APP_ID, self.run_action, self.fill_keys)
 
     def run_action(self, name):
         actions = {"record": lambda: self.toggle("record"),
@@ -136,36 +135,32 @@ class App(Gtk.Application):
         self.keys_win.present()
 
     def fill_keys(self):
-        if not self.keys_win:
-            return
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         for side in ("top", "bottom", "start", "end"):
             getattr(box, f"set_margin_{side}")(16)
         grid = Gtk.Grid(row_spacing=8, column_spacing=14)
         box.append(grid)
-        exe = str(Path.home() / ".local/bin/sanos-clip")
-        for row, (ident, label, _) in enumerate(ACTIONS):
-            key = self.shortcuts.keys.get(ident) or "Not set"
-            copy = Gtk.Button(label="Copy command")
-            copy.connect("clicked", lambda b, c=f"{exe} {ident}": b.get_clipboard().set(c))
+        current = keys.current()
+        for row, (ident, label, _) in enumerate(keys.ACTIONS):
+            copy = Gtk.Button(icon_name="edit-paste-symbolic",
+                              tooltip_text="Copy command to clipboard")
+            copy.connect("clicked", lambda b, c=f"{keys.EXE} {ident}": b.get_clipboard().set(c))
             grid.attach(Gtk.Label(label=label, xalign=0, hexpand=True), 0, row, 1, 1)
-            grid.attach(Gtk.Label(label=key, xalign=0), 1, row, 1, 1)
+            grid.attach(Gtk.Label(label=current.get(ident, "Not set"), xalign=0), 1, row, 1, 1)
             grid.attach(copy, 2, row, 1, 1)
-        change = Gtk.Button(label="Change keys…")
-        change.connect("clicked", lambda *_: self.configure_keys())
-        box.append(change)
-        note = self.shortcuts.error or "Keys are managed by your desktop."
-        box.append(Gtk.Label(wrap=True, max_width_chars=60, label=note +
-                   " If a key shows Not set, assign it in system settings, or bind"
-                   " the copied command as a custom shortcut."))
+        for text, callback in (("Change keys…", self.configure_keys), ("Refresh", self.fill_keys)):
+            button = Gtk.Button(label=text)
+            button.connect("clicked", lambda *_, f=callback: f())
+            box.append(button)
+        box.append(Gtk.Label(wrap=True, max_width_chars=60, label=keys.hint()))
         self.keys_win.set_child(box)
 
     def configure_keys(self):
-        if not self.shortcuts.configure():
-            try:
-                subprocess.Popen(["systemsettings", "kcm_keys"])
-            except OSError:
-                self.say("Open your desktop's keyboard settings to change keys")
+        command = keys.settings_command()
+        try:
+            subprocess.Popen(command)
+        except (OSError, TypeError):
+            self.say("Open your desktop's keyboard settings to change keys")
 
     def refresh(self):
         for mode, name in (("record", "recording"), ("replay", "replay buffer")):
@@ -256,6 +251,9 @@ class App(Gtk.Application):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] in (["setup-keys"], ["remove-keys"]):
+        keys.setup() if sys.argv[1] == "setup-keys" else keys.remove()
+        sys.exit(0)
     GLib.set_prgname(APP_ID)
     GLib.set_application_name(NAME)
     sys.exit(App().run(sys.argv))
